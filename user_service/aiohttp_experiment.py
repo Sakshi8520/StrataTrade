@@ -15,6 +15,8 @@ async def main():
 	async with aiohttp.ClientSession() as session:
 		results = await asyncio.gather(fetch(session,urls[0]),  
 			fetch(session,urls[1]))
+		#result1 = await fetch(session,urls[0])
+		#result2 = await fetch(session,urls[1])
 		print(f"Total time: {time.perf_counter()-start:.2f} seconds")
 		print(results)
 

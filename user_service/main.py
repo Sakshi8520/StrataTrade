@@ -43,10 +43,10 @@ def register_user(user:UserCreate,db:Annotated[Session,Depends(get_db)]):
 	except IntegrityError:
 		db.rollback()
 		raise HTTPException(status_code=409,detail="Username or email is already registered")
-		return {
-		"id":new_user.id,
-		"username":new_user.username,
-		"email":new_user.email}
+	return {
+	"id":new_user.id,
+	"username":new_user.username,
+	"email":new_user.email}
 
 @app.post("/login/users",status_code=200)
 def login(user:UserLogin,db:Annotated[Session,Depends(get_db)],response:Response):
