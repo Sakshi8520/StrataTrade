@@ -7,3 +7,10 @@ class OrderSide(str, Enum):
 class OrderType(str, Enum):
 	MARKET = "MARKET"
 	LIMIT = "LIMIT"
+
+class OrderStatus(str,Enum):
+	pending = "pending"
+	partially_filled = "partially filled"
+	filled = "filled" 
+	cancelled = "cancelled"
+	rejected = "rejected"

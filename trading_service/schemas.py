@@ -1,6 +1,6 @@
 from pydantic import BaseModel,model_validator
 from datetime import datetime
-from enums import OrderSide, OrderType
+from enums import OrderSide, OrderType, OrderStatus
 
 class PlaceOrder(BaseModel):
 	symbol : str

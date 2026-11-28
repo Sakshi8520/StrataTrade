@@ -5,6 +5,7 @@ from sqlalchemy.sql import func
 from datetime import datetime 
 from sqlalchemy import CheckConstraint
 from sqlalchemy import Enum as SQLAlchemyEnum
+from enums import TransactionStatus,TransactionType,LedgerEntryType
 
 class Wallet(Base):  
 	__tablename__ = "wallet"
@@ -17,8 +18,7 @@ class Wallet(Base):
 
 class Ledger(Base):
 	__tablename__ = "ledger"
-	__table_args__= (CheckConstraint("amount > 0",name="check_ledger_amount"),
-		CheckConstraint("entry_type IN ('credit','debit')",name="check_ledger_entry_type"),)
+	__table_args__= (CheckConstraint("amount > 0",name="check_ledger_amount"),)
 	id : Mapped[int] = mapped_column(primary_key=True)
 	wallet_id : Mapped[int] = mapped_column(ForeignKey("wallet.id"),nullable=False)
 	amount : Mapped[int] = mapped_column(Integer,nullable=False)
@@ -30,9 +30,7 @@ class Ledger(Base):
 
 class Transaction(Base):
 	__tablename__  = "transactions"
-	__table_args__ = (CheckConstraint("amount > 0",name="check_transaction_amount"),
-		CheckConstraint("transaction_type IN ('deposit','withdrawal')",name="check_transaction_type"),
-		CheckConstraint("status IN ('pending','completed','failed')",name="check_transaction_status"),)
+	__table_args__ = (CheckConstraint("amount > 0",name="check_transaction_amount"),)
 	id : Mapped[int] = mapped_column(primary_key=True)
 	wallet_id : Mapped[int] = mapped_column(ForeignKey("wallet.id"),nullable=False)
 	amount : Mapped[int] = mapped_column(Integer,nullable=False)

@@ -103,8 +103,8 @@ def balance(db:Annotated[Session,Depends(get_db)],user_id:int=Depends(get_curren
 
 @app.get("/transaction_history",response_model=list[TransactionResponse])
 def transaction_history(db:Annotated[Session,Depends(get_db)],user_id:int=Depends(get_current_user)):
-	stmt = select(Wallet).where(Wallet.user_id==user_id)
-	wallet = db.execute(stmt).scalar_one_or_none()
+	stmt = select(Wallet).where(Wallet.user_id==user_id).order_by(Transaction.created_at.desc())
+	wallet = db.execute(stmt).scalars().all()
 	if wallet is None:
 		raise HTTPException(status_code=404,detail="Wallet not found")
 	transactions = wallet.transactions 
@@ -121,8 +121,8 @@ def transaction_history(db:Annotated[Session,Depends(get_db)],user_id:int=Depend
 
 @app.get("/ledger",response_model=list[LedgerResponse])
 def ledger(db:Annotated[Session,Depends(get_db)],user_id:int=Depends(get_current_user)):
-	stmt = select(Wallet).where(Wallet.user_id==user_id)
-	wallet = db.execute(stmt).scalar_one_or_none()
+	stmt = select(Wallet).where(Wallet.user_id==user_id).order_by(Ledger.created_at.desc())
+	wallet = db.execute(stmt).scalars().all()
 	if wallet is None:
 		raise HTTPException(status_code=404,detail="Wallet not found")
 	ledger_entries = wallet.ledger_entries
