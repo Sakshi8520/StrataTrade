@@ -12,7 +12,7 @@ class PlaceOrder(BaseModel):
 	@model_validator(mode="after")
 	def check_order_type(self) -> "PlaceOrder":
 		if self.order_type == "MARKET":
-			if self.limit_price is None:
+			if self.limit_price is not None:
 				raise ValueError("Market orders cannot have a limit price")
 		if self.order_type == "LIMIT":
 			if self.limit_price is None or self.limit_price <= 0:
