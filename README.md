@@ -19,14 +19,23 @@ StrataTrade is being developed using a service-oriented architecture, with indep
 ## Technology Stack
 
 Python
+
 FastAPI
+
 PostgreSQL
+
 SQLAlchemy
+
 Alembic
+
 Redis
+
 Docker
+
 HTTPX
+
 JWT Authentication
+
 WebSockets — under development
 
 ## Current Features
