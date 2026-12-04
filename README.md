@@ -1,8 +1,10 @@
 #StrataTrade
+
 A backend-focused stock trading platform built with Python.
 StrataTrade is a simulated stock trading platform designed to explore the backend engineering behind financial systems, including authentication, wallet management, order execution, market data streaming and distributed services.
 
 #Architecture
+
 StrataTrade is being developed using a service-oriented architecture, with independently managed services and databases.
 
 | Service | Responsibility |
@@ -15,6 +17,7 @@ StrataTrade is being developed using a service-oriented architecture, with indep
 | **Payment Service** | Payment integration and payment processing |
 
 #Technology Stack
+
 Python
 FastAPI
 PostgreSQL
@@ -27,6 +30,7 @@ JWT Authentication
 WebSockets — under development
 
 #Current Features
+
 User registration and authentication.
 JWT-based authentication.
 Independent service databases.
@@ -40,6 +44,7 @@ Alpaca market data integration.
 Redis-based quote caching with TTL.
 
 #Upcoming Features
+
 WebSocket-based real-time market updates.
 JWT revocation using Redis.
 Asynchronous database operations.
@@ -49,6 +54,7 @@ Portfolio management.
 AI-assisted market insights.
 
 #Project Goals
+
 The project focuses on learning and implementing:
 Financial transaction consistency.
 Distributed service communication.
