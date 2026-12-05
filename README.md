@@ -7,6 +7,8 @@ StrataTrade is a simulated stock trading platform designed to explore the backen
 
 StrataTrade is being developed using a service-oriented architecture, with independently managed services and databases.
 
+![StrataTrade Architecture](docs/stratatrade-architecture.png)
+
 | Service | Responsibility |
 | :--- | :--- |
 | **User Service** | Registration, authentication and identity |
