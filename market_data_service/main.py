@@ -6,56 +6,47 @@ from redis_client import redis_client,get_redis
 from fastapi import WebSocket, WebSocketDisconnect
 import json
 from security import websocket_authorization
+from pubsub_subsciber import subscribe
+from contextlib import asynccontextmanager
+import asyncio
+from connection_manager import manager
+from market_data import websocket_live
 
 
-app = FastAPI(title=settings.SERVICE_NAME)
 
-
-
-class ConnectionManager:
-	def __init__(self):
-		self.active_connections = []
-		self.subscription = {}
-
-	async def connect(self,websocket:WebSocket):
-		await websocket.accept()
-		self.active_connections.append(websocket)	
-
-	def disconnect(self,websocket:WebSocket):
-		if websocket in self.active_connections:
-			self.active_connections.remove(websocket)
-		for symbol,subscribers in list(self.subscription.items()):
-			if websocket in subscribers:
-				subscribers.remove(websocket)
-			if not subscribers:
-				self.subscription.pop(symbol,None)
-
-	def subscribe(self,symbol:str,websocket:WebSocket):
-		subscribers = self.subscription.setdefault(symbol,[])
-		if websocket not in subscribers:
-			subscribers.append(websocket)
-
-	def unsubscribe(self,symbol:str,websocket:WebSocket):
-		subscribers = self.subscription.get(symbol,[])
-		if websocket in subscribers:
-			subscribers.remove(websocket)
-		if not subscribers:
-			self.subscription.pop(symbol,None)
-
-	async def broadcast(self,symbol:str,quote:dict):
-		subscribers = self.subscription.get(symbol,[])
-		count = 0
-		for websocket in list(subscribers):
+@asynccontextmanager
+async def lifespan(app:FastAPI):
+	subscriber_task = asyncio.create_task(subscribe())
+	publisher_task = asyncio.create_task(websocket_live())
+	print("ALPACA PUBLISHER TASK STARTED",flush=True)
+	try:
+		yield
+	finally:
+		publisher_task.cancel()
+		subscriber_task.cancel()
+		for task in (publisher_task,subscriber_task):
 			try:
-				await websocket.send_json(quote)
-				count += 1
-			except WebSocketDisconnect:
-				self.disconnect(websocket)
-		return count
+				await task
+			except asyncio.CancelledError:
+				pass
+			try:
+				await redis_client.aclose()
+			except RedisError as exc:
+				print(f"Redis shutdown error: {exc}")
+	
 
-manager = ConnectionManager()
+app = FastAPI(title=settings.SERVICE_NAME,lifespan=lifespan)
 
 
+
+
+
+@app.websocket("/ws/test")
+async def test_socket(websocket:WebSocket):
+	print("TEST ROUTE ENTERED",flush=True)
+	await websocket.accept()
+	await websocket.send_text("Connected")
+	await websocket.close()
 @app.get("/health")
 def health():
 	return {"status":"healthy"}
@@ -72,7 +63,8 @@ async def get_ping(redis_client=Depends(get_redis)):
 	return {"redis":response}
 
 @app.websocket("/ws/prices")
-async def websocket_prices(websocket:WebSocket,user_id:Annotated[int,Depends(websocket_authorization)]):
+async def websocket_prices(websocket:WebSocket,user_id:int=Depends(websocket_authorization)):
+	print("WEBSOCKET ENDPOINT ENETERED",flush=True)
 	await manager.connect(websocket)
 	try:
 		while True:
@@ -111,6 +103,7 @@ async def websocket_prices(websocket:WebSocket,user_id:Annotated[int,Depends(web
 					continue
 					raise
 				manager.subscribe(symbol,websocket)
+				print("SUBSCRIBED:",symbol,flush=True)
 				
 			else:
 				manager.unsubscribe(symbol,websocket)

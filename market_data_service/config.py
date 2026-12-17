@@ -10,6 +10,7 @@ class Settings(BaseSettings):
 	SERVICE_NAME : str
 	ALPACA_API_KEY : str
 	ALPACA_SECRET_KEY : str
+	JWT_ALGORITHM : str = "HS256"
 
 
 	model_config = SettingsConfigDict(env_file=ENV_FILE,extra="ignore")
